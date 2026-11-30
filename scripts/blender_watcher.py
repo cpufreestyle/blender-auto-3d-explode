@@ -18,7 +18,6 @@ from pathlib import Path
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
-
 # --- 路径安全校验（共享模块 blender_net_safe.py；按 __file__ 定位导入）---
 import importlib.util as _ilu
 import os as _osp

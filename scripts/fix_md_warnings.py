@@ -36,12 +36,6 @@ import glob
 import shutil
 import subprocess
 
-# --------------------------------------------------------------------------
-# Python fixes for MD040 / MD034 (markdownlint --fix cannot do these).
-# --------------------------------------------------------------------------
-FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})\s*([^\s`]*)\s*$")
-
-
 # --- 路径安全校验（共享模块 blender_net_safe.py；按 __file__ 定位导入）---
 import importlib.util as _ilu
 import os as _osp
@@ -50,6 +44,11 @@ _bns_spec = _ilu.spec_from_file_location("blender_net_safe", _bns_path)
 _bns = _ilu.module_from_spec(_bns_spec)
 _bns_spec.loader.exec_module(_bns)
 _safe_path = _bns._safe_path
+
+# --------------------------------------------------------------------------
+# Python fixes for MD040 / MD034 (markdownlint --fix cannot do these).
+# --------------------------------------------------------------------------
+FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})\s*([^\s`]*)\s*$")
 
 
 def guess_language(block: str) -> str:

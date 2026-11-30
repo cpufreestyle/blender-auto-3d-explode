@@ -15,11 +15,13 @@ import shutil
 import zipfile
 from bpy.props import IntProperty, BoolProperty
 import io
+import ipaddress
 from datetime import datetime
 import hashlib
 import hmac
 import base64
 import os.path as osp
+from urllib.parse import urlparse
 from contextlib import redirect_stdout, suppress
 
 bl_info = {
@@ -38,9 +40,7 @@ RODIN_FREE_TRIAL_KEY = "vibecoding"
 REQ_HEADERS = requests.utils.default_headers()
 REQ_HEADERS.update({"User-Agent": "blender-mcp"})
 
-# ===== SECURITY HELPERS BEGIN =====
-import ipaddress
-from urllib.parse import urlparse
+# ===== SECURITY HELPERS BEGIN（ipaddress/urlparse 已上移至顶部 import 区）=====
 
 # 出站资产/API 主机后缀白名单（后缀匹配须带点边界）
 ALLOWED_DOWNLOAD_HOST_SUFFIXES = (
