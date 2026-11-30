@@ -15,6 +15,15 @@ import math
 import traceback
 from mathutils import Vector
 
+# --- 出站请求/路径安全校验（共享模块 scripts/blender_net_safe.py；Blender --python 不加 sys.path，按 __file__ 定位）---
+import importlib.util as _ilu
+import os as _osp
+_bns_path = _osp.path.join(_osp.path.dirname(_osp.path.abspath(__file__)), "scripts", "blender_net_safe.py")
+_bns_spec = _ilu.spec_from_file_location("blender_net_safe", _bns_path)
+_bns = _ilu.module_from_spec(_bns_spec)
+_bns_spec.loader.exec_module(_bns)
+_open_url, _safe_path, _safe_url = _bns._open_url, _bns._safe_path, _bns._safe_url
+
 # 全局图片特征（可选，由前端 Canvas 提取后传入）
 IMAGE_FEATURES = None
 
@@ -1389,16 +1398,6 @@ def call_ai_for_structure(prompt):
     except Exception as e:
         log(f"  ❌ AI API 调用失败: {e}")
         raise
-
-
-# --- 出站请求/路径安全校验（共享模块 scripts/blender_net_safe.py；Blender --python 不加 sys.path，按 __file__ 定位）---
-import importlib.util as _ilu
-import os as _osp
-_bns_path = _osp.path.join(_osp.path.dirname(_osp.path.abspath(__file__)), "scripts", "blender_net_safe.py")
-_bns_spec = _ilu.spec_from_file_location("blender_net_safe", _bns_path)
-_bns = _ilu.module_from_spec(_bns_spec)
-_bns_spec.loader.exec_module(_bns)
-_open_url, _safe_path, _safe_url = _bns._open_url, _bns._safe_path, _bns._safe_url
 
 
 def call_openai_api(config, system_prompt, user_prompt):
@@ -3243,14 +3242,8 @@ def main():
 
         # 4. 计算 manifest
         manifest = compute_manifest()
-        from pathlib import PurePath
-        _mp2 = os.path.realpath(os.path.abspath(os.path.expanduser(str(manifest_path))))
-        _mbase = os.path.realpath(os.path.abspath(os.getcwd()))
-        if ".." in PurePath(str(manifest_path)).parts:
-            raise ValueError("路径不允许包含父目录穿越段")
-        if _mp2 != _mbase and not _mp2.startswith(_mbase + os.sep):
-            raise ValueError("manifest 落盘路径必须在工作目录内")
-        with open(manifest_path, 'w', encoding='utf-8') as f:
+        _mp2 = _safe_path(manifest_path)  # 拒绝穿越段 + 规范化（显式指定的输出路径，不做 CWD 限制）
+        with open(_mp2, 'w', encoding='utf-8') as f:
             json.dump(manifest, f, ensure_ascii=False, indent=2)
         log(f"  ✅ Manifest 已保存: {manifest_path} ({manifest['total_parts']} 个部件)")
 
